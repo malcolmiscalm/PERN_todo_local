@@ -1,4 +1,4 @@
-import pool from "../../db.js";
+import { pool } from "../../db.js";
 
 // Update a todo
 export default async function updateTodo(req, res) {

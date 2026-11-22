@@ -1,11 +1,11 @@
-import pool from "../../db.js";
+import {pool} from "../../db.js";
 
 export default async function updateAuditLog(req, res) {
   // console.log("BODY:", req.body);
   try {
     const { id } = req.params;
     const {
-      editOperation: edit_operation,
+      editOperation: edit_operation, // Rename to match the database function parameter
       description,
       completed,
       remarks,

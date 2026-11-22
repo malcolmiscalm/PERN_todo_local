@@ -1,4 +1,4 @@
-import pool from "../../db.js";
+import {pool} from "../../db.js";
 
 export default async function createDeleteAuditLog(req, res) {
   //

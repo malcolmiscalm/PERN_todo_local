@@ -1,0 +1,15 @@
+.flex-parent {
+  display: flex;
+  column-gap: 0.75;
+  align-items: center;
+}
+
+.input-field-flex-child {
+  flex: 1 1 0%;
+
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+  border: 1px none #e5e7eb; /* Tailwind's gray-200 */
+
+  color: #374151;
+}

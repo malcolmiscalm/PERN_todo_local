@@ -1,4 +1,4 @@
-import pool from "../../db.js";
+import {pool} from "../../db.js";
 
 // Delete a todo
 export default async function deleteTodo(req, res) {

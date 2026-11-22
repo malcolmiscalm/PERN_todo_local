@@ -1,4 +1,4 @@
-import pool from "../../db.js";
+import {pool} from "../../db.js";
 
 // Read all todos
 export default async function getTodo(req, res) {

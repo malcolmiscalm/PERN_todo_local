@@ -1,4 +1,4 @@
-import pool from "../../db.js";
+import {pool} from "../../db.js";
 
 export default async function printUserAge(req, res) {
   // Use the stored procedure to return a message with the user's name and age

@@ -1,0 +1,32 @@
+.correct-answer {
+    background-color: #d1fae5;
+    color: #065f46;
+}
+
+.type-1-error {
+    background-color: #ffedd5;
+    color: #9a3412;
+}
+
+.type-2-error {
+    background-color: #fee2e2;
+    color: #991b1b;
+}
+
+.question-item li {
+    padding: 10px;
+    margin: 5px 0;
+    border-radius: 5px;
+    list-style: none;
+}
+
+.topic-banner {
+  display: flex;
+  justify-content: space-around; /* Distributes items evenly across the full width */
+  list-style: none;               /* Removes bullet points */
+  margin-bottom: 10px;                     /* Removes default browser indentation */
+}
+
+.topic-banner > li {
+    color : var(--global-topic-color);
+}

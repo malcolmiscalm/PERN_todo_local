@@ -5,3 +5,5 @@
 *.json
 # This is a comment
 */public
+# Prevent any file with a substring of 'AI' to be commited
+*AI*
