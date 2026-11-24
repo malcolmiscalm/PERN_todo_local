@@ -4,6 +4,7 @@ import { API_URL } from "../../api.js";
 import { main_door } from "../../../../shared.js"; 
 
 import { shuffleQuestionOptions, shuffleArrayOfObjects } from '../../utils/fischer-yates.js'; // Import the utility function
+import { useQuiz } from "../../contexts/QuizContext.jsx";
 
 import styles from "./Quiz.module.css";
 
@@ -14,6 +15,14 @@ function Quiz() {
     const handleQuizTypeChange = (e) => {
         setQuizType(e.target.value);
         setSelectedList([]); // Reset selections when type changes
+
+        // Reset the saved quiz state - WE DO NOT NEED ANY OF THESE
+        // window.localStorage.removeItem('MY_APP_STATE');
+        // window.localStorage.setItem('MY_APP_STATE', JSON.stringify({}));
+
+        setSelectedAnswers_di({});
+        setGradedQuestions_di({});
+        setQuizScore(0);
 
         setQuestions([]);
         setShowQuestions(false);
@@ -31,7 +40,10 @@ function Quiz() {
     // Mutually exclusive state for the selected categories list, which is updated when the user selects or removes items from the dropdown.
     const [selectedList, setSelectedList] = useState([]);
 
-    const [questions, setQuestions] = useState([]); // Track the fetched questions from the backend
+
+    // CONTEXT : Track the fetched questions from the backend
+    // const [questions, setQuestions] = useState([]); 
+    
 
     const [error, setError] = useState(null);
     const [loading, setLoading] = useState(false);
@@ -41,8 +53,19 @@ function Quiz() {
 
     // State to track the user's selected answers for each question
     // Dict with question index aka PK as key and an array of selected option indices as value
-    const [selectedAnswers, setSelectedAnswers] = useState({});
-    const [gradedQuestions, setGradedQuestions] = useState({});
+    const [selectedAnswers_di, setSelectedAnswers_di] = useState({});
+    const [gradedQuestions_di, setGradedQuestions_di] = useState({});
+
+    // CONTEXT : 
+    // const [quizScore, setQuizScore] = useState(0);
+
+    const {
+        questions,
+        setQuestions,
+        // quizScore,
+        setQuizScore,
+        
+        } = useQuiz();
 
     
 
@@ -69,23 +92,6 @@ function Quiz() {
     useEffect(() => {
         getCategories();
     }, [quizType]); // Fetch categories whenever quizType changes
-
-
-    
-
-
-    // Handle dropdown selection and append to list
-    // const handleDropdownChange = (e) => {
-    //     const chosenCategory = e.target.value;
-        
-    //     // Check if the chosen category is not already in the selected list
-    //     if (chosenCategory && !selectedList.includes(chosenCategory)) {
-    //         setSelectedList([...selectedList, chosenCategory]);
-    //     }
-       
-    //     // Remove the chosen category from the available categories
-    //     setCategories(categories.filter(category => category !== chosenCategory));
-    // };
 
     const handleDropdownChange = (e) => {
         const chosenCategory = e.target.value;
@@ -176,7 +182,7 @@ function Quiz() {
     }
 
     const handleAnswerChange = (questionKey, optionIndex, isChecked) => {
-    setSelectedAnswers((prevAnswers) => {
+    setSelectedAnswers_di((prevAnswers) => {
         // currentAnswers is an array of selected option indices,
         // prevAnswers alias for selectedAnswers, is an object with questionKey as key and an array of selected option indices as value
         const currentAnswers = prevAnswers[questionKey] || [];
@@ -197,27 +203,32 @@ function Quiz() {
 
         const questionKey = question.index;
 
+        // Prevent duplicate grading
+        if (gradedQuestions_di[questionKey]) return;
+
         // Retrieve the user's selected option indices
-        const userAnswers = selectedAnswers[questionKey] || [];
+        const userAnswers_li = selectedAnswers_di[questionKey] || [];
 
         // Retrieve the correct option indices
-        const correctAnswers = question.Correct_Indices.map(x => Number(x));
+        const correctAnswers_li = question.Correct_Indices.map(x => Number(x));
 
         // Mark this question as graded
-        setGradedQuestions((prev) => ({
+        setGradedQuestions_di((prev) => ({
             ...prev,
             [questionKey]: true
         }));
 
         // Score a point if selected all correct options
-        const isFullyCorrect = userAnswers.length === correctAnswers.length &&
-                               correctAnswers.every(index => userAnswers.includes(index));
+        const isFullyCorrect = userAnswers_li.length === correctAnswers_li.length &&
+                               correctAnswers_li.every(index => userAnswers_li.includes(index));
 
-        console.log("User answers:", userAnswers);
-        console.log("Correct answers:", correctAnswers);
+        if (isFullyCorrect) {
+            setQuizScore((score) => score + 1);
+        }
+
+        console.log("User answers:", userAnswers_li);
+        console.log("Correct answers:", correctAnswers_li);
     };
-
-
 
     const [hasLoaded, setHasLoaded] = useState(false);
 
@@ -228,8 +239,8 @@ function Quiz() {
         const parsed = JSON.parse(savedData);
         setShowQuestions(parsed.showQuestions ?? false);
         setQuestions(parsed.questions ?? []);
-        setSelectedAnswers(parsed.selectedAnswers ?? {});
-        setGradedQuestions(parsed.gradedQuestions ?? []);
+        setSelectedAnswers_di(parsed.selectedAnswers_di ?? {});
+        setGradedQuestions_di(parsed.gradedQuestions_di ?? {});
                             }
         setHasLoaded(true);
                     }, []);
@@ -240,11 +251,12 @@ function Quiz() {
         const stateToSave = {
             showQuestions,
             questions,
-            selectedAnswers,
-            gradedQuestions,
+            selectedAnswers_di,
+            gradedQuestions_di,
                             };
         window.localStorage.setItem('MY_APP_STATE', JSON.stringify(stateToSave));
-            }, [hasLoaded, showQuestions, questions, selectedAnswers, gradedQuestions]);
+            }, [hasLoaded, showQuestions, questions, selectedAnswers_di, gradedQuestions_di]);
+
 
 
     let questionHTML = null;
@@ -272,11 +284,11 @@ function Quiz() {
                                         // Assuming 'index' is a unique identifier for each question
                                         const questionKey = question.index; 
                                         // Check if the current option is selected for this question
-                                        const isSelected = ( selectedAnswers[questionKey] || []).includes(optIndex); 
+                                        const isSelected = ( selectedAnswers_di[questionKey] || []).includes(optIndex); 
                                         // Check if the current option is correct
                                         const isCorrect = question.Correct_Indices.map(Number).includes(optIndex); 
                                          // Check if the question has been graded
-                                        const isGraded = gradedQuestions[questionKey] || false;
+                                        const isGraded = gradedQuestions_di[questionKey] || false;
 
                                         // Determine the class name based on grading and correctness
                                         let answerClassName = "";
@@ -313,7 +325,7 @@ function Quiz() {
                                     })}
                                     <button
                                      type="submit"
-                                     disabled={gradedQuestions[question.index]} // Disable the submit button if the question has been graded
+                                     disabled={gradedQuestions_di[question.index]} // Disable the submit button if the question has been graded
                                     >
                                         Submit Answer
                                     </button>

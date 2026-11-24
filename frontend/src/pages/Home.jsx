@@ -1,10 +1,8 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
-import { MdModeEditOutline, MdOutlineDone } from "react-icons/md";
-import { FaTrash } from "react-icons/fa6";
-import { IoClose } from "react-icons/io5";
 import { API_URL } from "../api.js";
 import { main_door } from "../../../shared.js";
+import { useQuiz } from "../contexts/QuizContext.jsx";
 
 import AddTodoForm from "../components/AddTodoForm/AddTodoForm.jsx";
 import EditingTodo from "../components/EditingTodo/EditingTodo.jsx";
@@ -25,6 +23,16 @@ function Home() {
   const [error, setError] = useState(null);
 
   const [loading, setLoading] = useState(false);
+
+  const {
+        questions,
+        // setQuestions,
+        quizScore,
+        // setQuizScore,
+        
+        } = useQuiz();
+
+
 
   const getTodos = async () => {
     try {
@@ -172,6 +180,9 @@ function Home() {
   return (
     <div className=" absolute-container">
       <div className="form-area">
+        <div className="score-display">
+          <h4>{quizScore}/{questions.length}</h4>
+        </div>
         <h1 className="text-4xl font-bold text-gray-800 mb-8 text-center">
           MALCOLM'S TODO LIST
         </h1>
